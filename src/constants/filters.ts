@@ -1,0 +1,85 @@
+export const SPECIALTIES = [
+  "Machine Learning",
+  "Computer Vision",
+  "NLP",
+  "Data Engineering",
+  "Backend",
+  "Frontend",
+  "Full Stack",
+  "DevOps / MLOps",
+  "Producto",
+  "Diseño",
+  "Automatización",
+  "Agentes de IA",
+  "IA Generativa",
+  "Robótica",
+  "Seguridad",
+] as const
+
+export const TOOLS = [
+  "Python",
+  "TypeScript",
+  "JavaScript",
+  "Rust",
+  "Go",
+  "React",
+  "Next.js",
+  "FastAPI",
+  "LangChain",
+  "LlamaIndex",
+  "OpenAI API",
+  "Anthropic API",
+  "Hugging Face",
+  "PyTorch",
+  "TensorFlow",
+  "AWS",
+  "GCP",
+  "Azure",
+  "Vercel",
+  "Docker",
+  "Kubernetes",
+  "Supabase",
+  "PostgreSQL",
+  "Redis",
+  "Make",
+  "n8n",
+  "Notion",
+] as const
+
+export const COUNTRIES = [
+  "Argentina",
+  "Bolivia",
+  "Brasil",
+  "Chile",
+  "Colombia",
+  "Costa Rica",
+  "Cuba",
+  "Ecuador",
+  "El Salvador",
+  "Guatemala",
+  "Honduras",
+  "México",
+  "Nicaragua",
+  "Panamá",
+  "Paraguay",
+  "Perú",
+  "Puerto Rico",
+  "República Dominicana",
+  "Uruguay",
+  "Venezuela",
+] as const
+
+export const SENIORITY_LEVELS = ["Junior", "Mid", "Senior", "Lead", "Staff"] as const
+
+export const AVAILABILITY_OPTIONS = [
+  "Freelance",
+  "Full-time",
+  "Part-time",
+  "No disponible",
+] as const
+
+export const LABORAL_STATUS_OPTIONS = [
+  "Disponible",
+  "Abierto a oportunidades",
+  "No disponible",
+] as const
