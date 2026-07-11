@@ -7,7 +7,10 @@ export function Footer() {
         <p>© {new Date().getFullYear()} Builders Hub. Directorio de AI Builders en Latinoamérica.</p>
         <div className="flex gap-4">
           <Link href="/builders" className="hover:underline">
-            Directorio
+            Builders
+          </Link>
+          <Link href="/eventos" className="hover:underline">
+            Eventos
           </Link>
           <Link href="/register" className="hover:underline">
             Unirme

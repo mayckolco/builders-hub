@@ -26,7 +26,10 @@ export function Header() {
         </Link>
         <nav className="flex items-center gap-3 sm:gap-6">
           <Link href="/builders" className="text-sm hover:underline">
-            Directorio
+            Builders
+          </Link>
+          <Link href="/eventos" className="text-sm hover:underline">
+            Eventos
           </Link>
           <ThemeToggle />
           {!loading && (

@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 export const revalidate = 900
 
 export const metadata: Metadata = {
-  title: "Directorio de AI Builders",
+  title: "Builders",
   description:
     "Encuentra AI Builders en Latinoamérica. Filtra por país, especialidad, herramientas y disponibilidad.",
 }
@@ -36,7 +36,7 @@ export default async function BuildersPage() {
   return (
     <div className="container mx-auto px-4 py-10">
       <div className="mb-8 space-y-1">
-        <h1 className="text-3xl font-bold">Directorio de AI Builders</h1>
+        <h1 className="text-3xl font-bold">Builders</h1>
         <p className="text-muted-foreground">
           Builders de inteligencia artificial en Latinoamérica
         </p>
