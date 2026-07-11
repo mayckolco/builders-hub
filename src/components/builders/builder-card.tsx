@@ -3,6 +3,8 @@ import Image from "next/image"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { StatusBadge } from "./status-badge"
+import { VerifiedBadge } from "./verified-badge"
+import { hasVerifiedBadge } from "@/lib/badges"
 import { MapPin } from "lucide-react"
 import type { Builder } from "@/types/builder"
 
@@ -32,7 +34,10 @@ export function BuilderCard({ builder }: BuilderCardProps) {
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <h3 className="font-semibold leading-tight truncate">{builder.name}</h3>
+              <div className="flex items-center gap-2">
+                <h3 className="font-semibold leading-tight truncate">{builder.name}</h3>
+                {hasVerifiedBadge(builder.badges) && <VerifiedBadge />}
+              </div>
               <p className="text-sm text-muted-foreground line-clamp-2 mt-0.5">
                 {builder.headline}
               </p>

@@ -1,13 +1,41 @@
 import { Hero } from "@/components/landing/hero"
 import { Features } from "@/components/landing/features"
 import { CTA } from "@/components/landing/cta"
+import { LaunchBanner } from "@/components/landing/launch-banner"
+import { GlobalNetwork } from "@/components/landing/global-network"
+import { getPublicLaunchStatus } from "@/lib/launch-metrics"
+import { getAllBuilders } from "@/lib/notion/builders"
+import { buildMapDotsFromCountries } from "@/lib/builder-map-dots"
+import { isRegistrationOpen } from "@/lib/launch"
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [status, builders] = await Promise.all([
+    getPublicLaunchStatus(),
+    getAllBuilders().catch(() => []),
+  ])
+
+  const countries = builders.map((builder) => builder.country)
+  const uniqueCountries = [...new Set(countries.filter(Boolean))]
+  const mapDots = buildMapDotsFromCountries(countries)
+
   return (
-    <div className="container mx-auto px-4">
-      <Hero />
-      <Features />
-      <CTA />
-    </div>
+    <>
+      <LaunchBanner
+        completePublished={status.completePublished}
+        minProfiles={status.minProfilesForLaunch}
+        launchReady={status.launchReady}
+      />
+      <div className="container mx-auto px-4">
+        <Hero
+          publishedCount={status.published}
+          registrationOpen={isRegistrationOpen()}
+        />
+      </div>
+      <GlobalNetwork dots={mapDots} countryCount={uniqueCountries.length} />
+      <div className="container mx-auto px-4">
+        <Features />
+        <CTA registrationOpen={isRegistrationOpen()} />
+      </div>
+    </>
   )
 }

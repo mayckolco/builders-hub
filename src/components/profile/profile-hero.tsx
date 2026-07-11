@@ -2,6 +2,8 @@ import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { StatusBadge } from "@/components/builders/status-badge"
+import { VerifiedBadge } from "@/components/builders/verified-badge"
+import { hasVerifiedBadge } from "@/lib/badges"
 import { MapPin } from "lucide-react"
 import type { Builder } from "@/types/builder"
 
@@ -30,7 +32,10 @@ export function ProfileHero({ builder }: ProfileHeroProps) {
           )}
         </div>
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold">{builder.name}</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-3xl font-bold">{builder.name}</h1>
+            {hasVerifiedBadge(builder.badges) && <VerifiedBadge />}
+          </div>
           <p className="text-lg text-muted-foreground">{builder.headline}</p>
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={builder.laboralStatus} />
@@ -40,10 +45,18 @@ export function ProfileHero({ builder }: ProfileHeroProps) {
             {builder.availability && (
               <Badge variant="outline">{builder.availability}</Badge>
             )}
+            {builder.modality && (
+              <Badge variant="outline">{builder.modality}</Badge>
+            )}
             <span className="flex items-center gap-1 text-sm text-muted-foreground">
               <MapPin className="h-3 w-3" />
               {builder.city ? `${builder.city}, ` : ""}{builder.country}
             </span>
+            {builder.languages.length > 0 && (
+              <span className="text-sm text-muted-foreground">
+                {builder.languages.join(" · ")}
+              </span>
+            )}
           </div>
         </div>
       </div>
@@ -52,6 +65,20 @@ export function ProfileHero({ builder }: ProfileHeroProps) {
           <Separator />
           <p className="text-muted-foreground leading-relaxed">{builder.bio}</p>
         </>
+      )}
+      {builder.industries.length > 0 && (
+        <div>
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground mb-2">
+            Industrias
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            {builder.industries.map((i) => (
+              <Badge key={i} variant="outline">
+                {i}
+              </Badge>
+            ))}
+          </div>
+        </div>
       )}
       {builder.specialties.length > 0 && (
         <div>

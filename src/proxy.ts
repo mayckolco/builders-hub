@@ -4,6 +4,13 @@ import { createServerClient } from "@supabase/ssr"
 const PROTECTED_ROUTES = ["/dashboard", "/register/profile"]
 
 export async function proxy(request: NextRequest) {
+  const pathname = request.nextUrl.pathname
+  const isProtected = PROTECTED_ROUTES.some((route) => pathname.startsWith(route))
+
+  if (!isProtected) {
+    return NextResponse.next({ request })
+  }
+
   let supabaseResponse = NextResponse.next({ request })
 
   const supabase = createServerClient(
@@ -26,13 +33,10 @@ export async function proxy(request: NextRequest) {
   )
 
   const {
-    data: { session },
-  } = await supabase.auth.getSession()
+    data: { user },
+  } = await supabase.auth.getUser()
 
-  const pathname = request.nextUrl.pathname
-  const isProtected = PROTECTED_ROUTES.some((route) => pathname.startsWith(route))
-
-  if (isProtected && !session) {
+  if (!user) {
     const redirectUrl = new URL("/register", request.url)
     redirectUrl.searchParams.set("next", pathname)
     return NextResponse.redirect(redirectUrl)

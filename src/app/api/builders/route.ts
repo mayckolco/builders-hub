@@ -28,9 +28,12 @@ export async function POST(request: NextRequest) {
 
     const builder = await createBuilder({
       ...body,
+      languages: body.languages ?? [],
+      industries: body.industries ?? [],
       slug,
       supabaseUserId: session.user.id,
-      laboralStatus: body.laboralStatus ?? "Disponible",
+      laboralStatus: body.laboralStatus ?? "Abierto a conversar",
+      modality: body.modality ?? "",
     })
 
     return NextResponse.json({ data: builder }, { status: 201 })

@@ -4,12 +4,14 @@ import type { Builder } from "@/types/builder"
 
 const FUSE_OPTIONS: IFuseOptions<Builder> = {
   keys: [
-    { name: "name", weight: 0.4 },
-    { name: "headline", weight: 0.3 },
-    { name: "specialties", weight: 0.2 },
+    { name: "name", weight: 0.35 },
+    { name: "headline", weight: 0.25 },
+    { name: "specialties", weight: 0.15 },
     { name: "tools", weight: 0.1 },
-    { name: "city", weight: 0.05 },
-    { name: "country", weight: 0.05 },
+    { name: "industries", weight: 0.05 },
+    { name: "languages", weight: 0.05 },
+    { name: "city", weight: 0.025 },
+    { name: "country", weight: 0.025 },
   ],
   threshold: 0.4,
   includeScore: true,

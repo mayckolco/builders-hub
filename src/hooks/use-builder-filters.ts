@@ -6,10 +6,14 @@ import { useRouter, useSearchParams } from "next/navigation"
 export interface BuilderFilters {
   query: string
   country: string
+  city: string
   specialty: string
   tool: string
   seniority: string
   availability: string
+  language: string
+  laboralStatus: string
+  modality: string
 }
 
 export function useBuilderFilters(): {
@@ -24,10 +28,14 @@ export function useBuilderFilters(): {
     () => ({
       query: searchParams.get("q") ?? "",
       country: searchParams.get("country") ?? "",
+      city: searchParams.get("city") ?? "",
       specialty: searchParams.get("specialty") ?? "",
       tool: searchParams.get("tool") ?? "",
       seniority: searchParams.get("seniority") ?? "",
       availability: searchParams.get("availability") ?? "",
+      language: searchParams.get("language") ?? "",
+      laboralStatus: searchParams.get("laboralStatus") ?? "",
+      modality: searchParams.get("modality") ?? "",
     }),
     [searchParams],
   )

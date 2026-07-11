@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { createSupabaseServerClient } from "@/lib/supabase/server"
 import { createProject } from "@/lib/notion/projects"
 import { getBuilderBySupabaseUserId } from "@/lib/notion/builders"
+import { revalidateBuilderProfile } from "@/lib/revalidate-profile"
 
 export async function POST(request: NextRequest) {
   try {
@@ -21,6 +22,7 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json()
     const project = await createProject({ ...body, builderId: builder.id })
+    revalidateBuilderProfile(builder.slug)
 
     return NextResponse.json({ data: project }, { status: 201 })
   } catch (error) {

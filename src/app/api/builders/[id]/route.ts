@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createSupabaseServerClient } from "@/lib/supabase/server"
 import { getBuilderBySupabaseUserId, updateBuilder } from "@/lib/notion/builders"
+import { revalidateBuilderProfile } from "@/lib/revalidate-profile"
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -21,6 +22,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
     const body = await request.json()
     const updated = await updateBuilder(id, body)
+    revalidateBuilderProfile(updated.slug)
 
     return NextResponse.json({ data: updated })
   } catch (error) {

@@ -17,9 +17,12 @@ import {
   COUNTRIES,
   SPECIALTIES,
   TOOLS,
+  INDUSTRIES,
+  LANGUAGES,
   SENIORITY_LEVELS,
   AVAILABILITY_OPTIONS,
   LABORAL_STATUS_OPTIONS,
+  MODALITY_OPTIONS,
 } from "@/constants/filters"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
@@ -35,11 +38,19 @@ const schema = z.object({
   photoUrl: z.string(),
   city: z.string(),
   country: z.string().min(1, "País requerido"),
+  languages: z.array(z.string()).min(1, "Selecciona al menos un idioma"),
+  industries: z.array(z.string()).min(1, "Selecciona al menos una industria"),
   specialties: z.array(z.string()).min(1, "Selecciona al menos una especialidad"),
   tools: z.array(z.string()).min(1, "Selecciona al menos una herramienta"),
-  seniority: z.enum(["Junior", "Mid", "Senior", "Lead", "Staff"]),
-  availability: z.enum(["Freelance", "Full-time", "Part-time", "No disponible"]),
-  laboralStatus: z.enum(["Disponible", "Abierto a oportunidades", "No disponible"]),
+  seniority: z.enum(["Junior", "Mid", "Senior", "Expert"]),
+  availability: z.enum(["Freelance", "Full-time", "Consultoría", "Mentoría"]),
+  modality: z.enum(["Remoto", "Presencial", "Híbrido", ""]),
+  laboralStatus: z.enum([
+    "Disponible para freelance",
+    "Buscando trabajo",
+    "Abierto a conversar",
+    "No disponible",
+  ]),
   linkedinUrl: urlOrEmpty,
   twitterUrl: urlOrEmpty,
   githubUrl: urlOrEmpty,
@@ -55,11 +66,14 @@ const EMPTY_DEFAULTS: BuilderProfileFormValues = {
   photoUrl: "",
   city: "",
   country: "",
+  languages: [],
+  industries: [],
   specialties: [],
   tools: [],
   seniority: "Mid",
   availability: "Freelance",
-  laboralStatus: "Disponible",
+  modality: "",
+  laboralStatus: "Abierto a conversar",
   linkedinUrl: "",
   twitterUrl: "",
   githubUrl: "",
@@ -96,11 +110,15 @@ export function BuilderProfileForm({
   })
 
   const photoUrl = watch("photoUrl")
+  const selectedLanguages = watch("languages")
+  const selectedIndustries = watch("industries")
   const selectedSpecialties = watch("specialties")
   const selectedTools = watch("tools")
 
-  function toggleMultiSelect(field: "specialties" | "tools", value: string) {
-    const current = field === "specialties" ? selectedSpecialties : selectedTools
+  type MultiField = "languages" | "industries" | "specialties" | "tools"
+
+  function toggleMultiSelect(field: MultiField, value: string) {
+    const current = watch(field)
     const next = current.includes(value)
       ? current.filter((v: string) => v !== value)
       : [...current, value]
@@ -126,17 +144,6 @@ export function BuilderProfileForm({
       if (!res.ok) {
         setServerError(data.error ?? "Error al guardar el perfil")
         return
-      }
-
-      if (mode === "edit") {
-        await fetch("/api/revalidate", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-revalidation-secret": "",
-          },
-          body: JSON.stringify({ slug: data.data?.slug }),
-        }).catch(() => null)
       }
 
       router.push("/dashboard")
@@ -223,6 +230,52 @@ export function BuilderProfileForm({
       </section>
 
       <section className="space-y-4">
+        <h2 className="text-lg font-semibold">Idiomas *</h2>
+        <div className="flex flex-wrap gap-2">
+          {LANGUAGES.map((l) => (
+            <button
+              key={l}
+              type="button"
+              onClick={() => toggleMultiSelect("languages", l)}
+              className={`rounded-full border px-3 py-1 text-sm transition-colors ${
+                selectedLanguages.includes(l)
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-background border-input hover:bg-muted"
+              }`}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+        {errors.languages && (
+          <p className="text-sm text-destructive">{errors.languages.message}</p>
+        )}
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-lg font-semibold">Industrias *</h2>
+        <div className="flex flex-wrap gap-2">
+          {INDUSTRIES.map((i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => toggleMultiSelect("industries", i)}
+              className={`rounded-full border px-3 py-1 text-sm transition-colors ${
+                selectedIndustries.includes(i)
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-background border-input hover:bg-muted"
+              }`}
+            >
+              {i}
+            </button>
+          ))}
+        </div>
+        {errors.industries && (
+          <p className="text-sm text-destructive">{errors.industries.message}</p>
+        )}
+      </section>
+
+      <section className="space-y-4">
         <h2 className="text-lg font-semibold">Especialidades *</h2>
         <div className="flex flex-wrap gap-2">
           {SPECIALTIES.map((s) => (
@@ -270,7 +323,7 @@ export function BuilderProfileForm({
 
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">Perfil profesional</h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-1">
             <label className="text-sm font-medium">Seniority</label>
             <Controller
@@ -327,6 +380,31 @@ export function BuilderProfileForm({
                     {LABORAL_STATUS_OPTIONS.map((l) => (
                       <SelectItem key={l} value={l}>
                         {l}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-sm font-medium">Modalidad</label>
+            <Controller
+              name="modality"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  value={field.value || "__none__"}
+                  onValueChange={(v) => field.onChange(v === "__none__" || !v ? "" : v)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Sin especificar" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__none__">Sin especificar</SelectItem>
+                    {MODALITY_OPTIONS.map((m) => (
+                      <SelectItem key={m} value={m}>
+                        {m}
                       </SelectItem>
                     ))}
                   </SelectContent>

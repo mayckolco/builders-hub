@@ -8,6 +8,7 @@ const envSchema = z.object({
   NOTION_BUILDERS_DB_ID: z.string().min(1).optional(),
   NOTION_PROJECTS_DB_ID: z.string().min(1).optional(),
   REVALIDATION_SECRET: z.string().min(1).optional(),
+  ADMIN_EMAILS: z.string().optional(),
   RESEND_API_KEY: z.string().min(1).optional(),
   RESEND_FROM_EMAIL: z.string().email().optional(),
   NEXT_PUBLIC_APP_URL: z.string().url().default("http://localhost:3000"),

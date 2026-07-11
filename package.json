@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "sync-notion": "node scripts/sync-notion-taxonomy.mjs",
+    "send-seed-invites": "node scripts/send-seed-invites.mjs",
+    "check-launch-readiness": "node scripts/check-launch-readiness.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
@@ -16,6 +18,8 @@
     "@supabase/supabase-js": "^2.110.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "dotted-map": "^3.1.0",
+    "framer-motion": "^12.42.2",
     "fuse.js": "^7.4.2",
     "lucide-react": "^1.24.0",
     "next": "16.2.10",

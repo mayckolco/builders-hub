@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useAuth } from "@/hooks/use-auth"
 import { Button } from "@/components/ui/button"
+import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { getSupabaseBrowserClient } from "@/lib/supabase/client"
 import { useRouter } from "next/navigation"
 
@@ -23,10 +24,11 @@ export function Header() {
         <Link href="/" className="text-xl font-bold">
           Builders Hub
         </Link>
-        <nav className="flex items-center gap-6">
+        <nav className="flex items-center gap-3 sm:gap-6">
           <Link href="/builders" className="text-sm hover:underline">
             Directorio
           </Link>
+          <ThemeToggle />
           {!loading && (
             <>
               {user ? (

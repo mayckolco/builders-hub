@@ -1,7 +1,12 @@
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 
-export function Hero() {
+interface HeroProps {
+  publishedCount: number
+  registrationOpen: boolean
+}
+
+export function Hero({ publishedCount, registrationOpen }: HeroProps) {
   return (
     <section className="py-24 text-center space-y-6">
       <div className="space-y-4">
@@ -15,16 +20,29 @@ export function Hero() {
           Conecta con los mejores constructores de inteligencia artificial de la región. Encuentra
           talento, proyectos y oportunidades en un solo lugar.
         </p>
+        {publishedCount > 0 && (
+          <p className="text-sm text-muted-foreground">
+            {publishedCount} builder{publishedCount !== 1 ? "s" : ""} en el directorio
+          </p>
+        )}
       </div>
       <div className="flex flex-col sm:flex-row gap-3 justify-center">
         <Link href="/builders">
           <Button size="lg">Explorar directorio</Button>
         </Link>
-        <Link href="/register">
-          <Button size="lg" variant="outline">
-            Añadir mi perfil
-          </Button>
-        </Link>
+        {registrationOpen ? (
+          <Link href="/register">
+            <Button size="lg" variant="outline">
+              Añadir mi perfil
+            </Button>
+          </Link>
+        ) : (
+          <Link href="/launch">
+            <Button size="lg" variant="outline">
+              Solicitar invitación
+            </Button>
+          </Link>
+        )}
       </div>
     </section>
   )

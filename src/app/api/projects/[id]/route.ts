@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { createSupabaseServerClient } from "@/lib/supabase/server"
 import { updateProject, deleteProject, getProjectsByBuilderId } from "@/lib/notion/projects"
 import { getBuilderBySupabaseUserId } from "@/lib/notion/builders"
+import { revalidateBuilderProfile } from "@/lib/revalidate-profile"
 
 async function verifyProjectOwnership(projectId: string, userId: string): Promise<boolean> {
   const builder = await getBuilderBySupabaseUserId(userId)
@@ -29,6 +30,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
     const body = await request.json()
     const updated = await updateProject(id, body)
+    const builder = await getBuilderBySupabaseUserId(session.user.id)
+    if (builder) revalidateBuilderProfile(builder.slug)
 
     return NextResponse.json({ data: updated })
   } catch (error) {
@@ -58,6 +61,8 @@ export async function DELETE(
     }
 
     await deleteProject(id)
+    const builder = await getBuilderBySupabaseUserId(session.user.id)
+    if (builder) revalidateBuilderProfile(builder.slug)
     return NextResponse.json({ data: null })
   } catch (error) {
     console.error("DELETE /api/projects/[id] error:", error)

@@ -2,6 +2,13 @@ import "server-only"
 import type { PageObjectResponse } from "@notionhq/client/build/src/api-endpoints"
 import type { Builder } from "@/types/builder"
 import type { Project } from "@/types/project"
+import { normalizeLaboralStatus } from "@/lib/laboral-status"
+import {
+  BUILDER_PROPS,
+  PROJECT_PROPS,
+  fromNotionAvailability,
+} from "./schema"
+import { stripLaboralStatusEmoji } from "@/lib/laboral-status"
 
 type NotionPage = PageObjectResponse
 
@@ -22,10 +29,20 @@ function getSelect(page: NotionPage, key: string): string {
   return prop.select?.name ?? ""
 }
 
+function getStatus(page: NotionPage, key: string): string {
+  const prop = page.properties[key]
+  if (!prop || prop.type !== "status") return ""
+  return prop.status?.name ?? ""
+}
+
 function getMultiSelect(page: NotionPage, key: string): string[] {
   const prop = page.properties[key]
   if (!prop || prop.type !== "multi_select") return []
   return prop.multi_select.map((s) => s.name)
+}
+
+function getFirstMultiSelect(page: NotionPage, key: string): string {
+  return getMultiSelect(page, key)[0] ?? ""
 }
 
 function getDate(page: NotionPage, key: string): string | null {
@@ -48,12 +65,6 @@ function getRelation(page: NotionPage, key: string): string[] {
   return prop.relation.map((r) => r.id)
 }
 
-function getNumber(page: NotionPage, key: string): number | null {
-  const prop = page.properties[key]
-  if (!prop || prop.type !== "number") return null
-  return prop.number
-}
-
 function getFiles(page: NotionPage, key: string): string {
   const prop = page.properties[key]
   if (!prop || prop.type !== "files") return ""
@@ -64,44 +75,94 @@ function getFiles(page: NotionPage, key: string): string {
   return ""
 }
 
+function normalizeSeniority(value: string): Builder["seniority"] {
+  const map: Record<string, Builder["seniority"]> = {
+    Lead: "Senior",
+    Staff: "Expert",
+  }
+  const normalized = map[value] ?? value
+  if (
+    normalized === "Junior" ||
+    normalized === "Mid" ||
+    normalized === "Senior" ||
+    normalized === "Expert"
+  ) {
+    return normalized
+  }
+  return "Mid"
+}
+
+function normalizeAvailability(value: string): Builder["availability"] {
+  const mapped = fromNotionAvailability(value)
+  const legacy: Record<string, Builder["availability"]> = {
+    "Part-time": "Freelance",
+    "No disponible": "Freelance",
+  }
+  const normalized = legacy[mapped] ?? mapped
+  if (
+    normalized === "Freelance" ||
+    normalized === "Full-time" ||
+    normalized === "Consultoría" ||
+    normalized === "Mentoría"
+  ) {
+    return normalized
+  }
+  return "Freelance"
+}
+
+function normalizeModality(value: string): Builder["modality"] {
+  if (value === "Remoto" || value === "Presencial" || value === "Híbrido") {
+    return value
+  }
+  return ""
+}
+
 export function transformBuilder(page: NotionPage): Builder {
+  const rawLaboralStatus = stripLaboralStatusEmoji(
+    getSelect(page, BUILDER_PROPS.laboralStatus),
+  )
+
   return {
     id: page.id,
-    slug: getText(page, "Slug"),
-    name: getText(page, "Name"),
-    headline: getText(page, "Headline"),
-    bio: getText(page, "Bio"),
-    photoUrl: getFiles(page, "Photo") || getText(page, "Photo URL"),
-    city: getText(page, "City"),
-    country: getText(page, "Country"),
-    specialties: getMultiSelect(page, "Specialties"),
-    tools: getMultiSelect(page, "Tools"),
-    seniority: getSelect(page, "Seniority") as Builder["seniority"],
-    availability: getSelect(page, "Availability") as Builder["availability"],
-    laboralStatus: getSelect(page, "Laboral Status") as Builder["laboralStatus"],
-    laboralStatusConfirmedAt: getDate(page, "Laboral Status Confirmed At"),
-    linkedinUrl: getText(page, "LinkedIn URL"),
-    twitterUrl: getText(page, "Twitter URL"),
-    githubUrl: getText(page, "GitHub URL"),
-    websiteUrl: getText(page, "Website URL"),
-    reviewStatus: getSelect(page, "Review Status") as Builder["reviewStatus"],
-    supabaseUserId: getText(page, "Supabase User ID"),
+    slug: getText(page, BUILDER_PROPS.slug),
+    name: getText(page, BUILDER_PROPS.name),
+    headline: getText(page, BUILDER_PROPS.headline),
+    bio: getText(page, BUILDER_PROPS.bio),
+    photoUrl: getFiles(page, BUILDER_PROPS.photo),
+    city: getText(page, BUILDER_PROPS.city),
+    country: getSelect(page, BUILDER_PROPS.country) || getText(page, BUILDER_PROPS.country),
+    languages: getMultiSelect(page, BUILDER_PROPS.languages),
+    industries: getMultiSelect(page, BUILDER_PROPS.industries),
+    specialties: getMultiSelect(page, BUILDER_PROPS.specialties),
+    tools: getMultiSelect(page, BUILDER_PROPS.tools),
+    seniority: normalizeSeniority(getSelect(page, BUILDER_PROPS.seniority)),
+    availability: normalizeAvailability(getFirstMultiSelect(page, BUILDER_PROPS.availability)),
+    modality: normalizeModality(getFirstMultiSelect(page, BUILDER_PROPS.modality)),
+    laboralStatus: normalizeLaboralStatus(rawLaboralStatus || "Abierto a conversar"),
+    badges: getMultiSelect(page, BUILDER_PROPS.badges),
+    laboralStatusConfirmedAt: getDate(page, BUILDER_PROPS.laboralStatusConfirmedAt),
+    linkedinUrl: getText(page, BUILDER_PROPS.linkedin),
+    twitterUrl: getText(page, BUILDER_PROPS.twitter),
+    githubUrl: getText(page, BUILDER_PROPS.github),
+    websiteUrl: getText(page, BUILDER_PROPS.website),
+    reviewStatus: getStatus(page, BUILDER_PROPS.reviewStatus) as Builder["reviewStatus"],
+    supabaseUserId: getText(page, BUILDER_PROPS.supabaseUserId),
     createdAt: getCreatedTime(page),
     updatedAt: getLastEditedTime(page),
   }
 }
 
 export function transformProject(page: NotionPage): Project {
-  const builderRelation = getRelation(page, "Builder")
+  const builderRelation = getRelation(page, PROJECT_PROPS.builder)
   return {
     id: page.id,
     builderId: builderRelation[0] ?? "",
-    title: getText(page, "Title"),
-    description: getText(page, "Description"),
-    url: getText(page, "URL"),
-    imageUrl: getFiles(page, "Image") || getText(page, "Image URL"),
-    tags: getMultiSelect(page, "Tags"),
-    year: getNumber(page, "Year"),
+    title: getText(page, PROJECT_PROPS.title),
+    description: getText(page, PROJECT_PROPS.description),
+    url: getText(page, PROJECT_PROPS.demoUrl),
+    imageUrl: getFiles(page, PROJECT_PROPS.images),
+    tags: getMultiSelect(page, PROJECT_PROPS.stack),
+    year: null,
     createdAt: getCreatedTime(page),
   }
 }

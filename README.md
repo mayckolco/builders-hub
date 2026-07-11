@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Builders Hub
+
+Marketplace de talento para AI Builders, Vibe Coders y AI Creators en Latinoamérica.
+
+## Documentación
+
+- **[prd.md](prd.md)** — Especificación de producto (visión, MVP, arquitectura, roadmap de alto nivel)
+- **[ROADMAP.md](ROADMAP.md)** — Guía de desarrollo con funcionalidades, estados y orden de implementación
+
+## Stack
+
+- **Next.js 16** (App Router) + React 19 + TypeScript
+- **Notion API** — base de datos de perfiles y proyectos
+- **Supabase** — autenticación y almacenamiento de fotos
+- **Vercel** — hosting y cron jobs
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre [http://localhost:3000](http://localhost:3000) en el navegador.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deploy
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Producción: [builders.mayckolco.com](https://builders.mayckolco.com) (Vercel).
 
-## Learn More
+### Variables de entorno (Vercel)
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | Descripción |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | URL del proyecto Supabase |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Anon key de Supabase |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service role key |
+| `NOTION_TOKEN` | Token de integración Notion |
+| `NOTION_BUILDERS_DB_ID` | ID de la base Builders |
+| `NOTION_PROJECTS_DB_ID` | ID de la base Projects |
+| `NEXT_PUBLIC_APP_URL` | `https://builders.mayckolco.com` en producción |
+| `ADMIN_EMAILS` | Emails admin separados por coma |
+| `RESEND_API_KEY` / `RESEND_FROM_EMAIL` | Envío de emails |
+| `REVALIDATION_SECRET` / `CRON_SECRET` | Webhooks y cron |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Supabase (auth)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+En **Authentication → URL Configuration**:
 
-## Deploy on Vercel
+- **Site URL:** `https://builders.mayckolco.com`
+- **Redirect URLs:**
+  - `https://builders.mayckolco.com/auth/confirm`
+  - `http://localhost:3000/auth/confirm`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+El magic link redirige a `/auth/confirm`, que valida la sesión y lleva al dashboard.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Scripts útiles
+
+```bash
+pnpm run sync-notion          # Sincronizar taxonomía con Notion
+pnpm run check-launch-readiness  # Verificar métricas de lanzamiento
+pnpm run send-seed-invites    # Enviar invitaciones seed
+```

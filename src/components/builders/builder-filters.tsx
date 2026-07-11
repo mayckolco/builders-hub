@@ -1,5 +1,6 @@
 "use client"
 
+import { useMemo } from "react"
 import {
   Select,
   SelectContent,
@@ -15,18 +16,34 @@ import {
   TOOLS,
   SENIORITY_LEVELS,
   AVAILABILITY_OPTIONS,
+  LANGUAGES,
+  LABORAL_STATUS_OPTIONS,
+  MODALITY_OPTIONS,
 } from "@/constants/filters"
 import { X } from "lucide-react"
 
-export function BuilderFilters() {
+interface BuilderFiltersProps {
+  cities: string[]
+}
+
+export function BuilderFilters({ cities }: BuilderFiltersProps) {
   const { filters, setFilter, clearFilters } = useBuilderFilters()
+
+  const sortedCities = useMemo(
+    () => [...cities].sort((a, b) => a.localeCompare(b, "es")),
+    [cities],
+  )
 
   const hasActiveFilters =
     filters.country ||
+    filters.city ||
     filters.specialty ||
     filters.tool ||
     filters.seniority ||
-    filters.availability
+    filters.availability ||
+    filters.language ||
+    filters.laboralStatus ||
+    filters.modality
 
   function makeHandler(key: keyof typeof filters) {
     return (v: string | null) => setFilter(key, v === "__all__" || !v ? "" : v)
@@ -47,6 +64,22 @@ export function BuilderFilters() {
           ))}
         </SelectContent>
       </Select>
+
+      {sortedCities.length > 0 && (
+        <Select value={filters.city || undefined} onValueChange={makeHandler("city")}>
+          <SelectTrigger className="w-40">
+            <SelectValue placeholder="Ciudad" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="__all__">Todas</SelectItem>
+            {sortedCities.map((c) => (
+              <SelectItem key={c} value={c}>
+                {c}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
 
       <Select value={filters.specialty || undefined} onValueChange={makeHandler("specialty")}>
         <SelectTrigger className="w-48">
@@ -71,6 +104,20 @@ export function BuilderFilters() {
           {TOOLS.map((t) => (
             <SelectItem key={t} value={t}>
               {t}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
+      <Select value={filters.language || undefined} onValueChange={makeHandler("language")}>
+        <SelectTrigger className="w-36">
+          <SelectValue placeholder="Idioma" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="__all__">Todos</SelectItem>
+          {LANGUAGES.map((l) => (
+            <SelectItem key={l} value={l}>
+              {l}
             </SelectItem>
           ))}
         </SelectContent>
@@ -102,6 +149,37 @@ export function BuilderFilters() {
           {AVAILABILITY_OPTIONS.map((a) => (
             <SelectItem key={a} value={a}>
               {a}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
+      <Select
+        value={filters.laboralStatus || undefined}
+        onValueChange={makeHandler("laboralStatus")}
+      >
+        <SelectTrigger className="w-48">
+          <SelectValue placeholder="Status laboral" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="__all__">Todos</SelectItem>
+          {LABORAL_STATUS_OPTIONS.map((s) => (
+            <SelectItem key={s} value={s}>
+              {s}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+
+      <Select value={filters.modality || undefined} onValueChange={makeHandler("modality")}>
+        <SelectTrigger className="w-36">
+          <SelectValue placeholder="Modalidad" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="__all__">Todas</SelectItem>
+          {MODALITY_OPTIONS.map((m) => (
+            <SelectItem key={m} value={m}>
+              {m}
             </SelectItem>
           ))}
         </SelectContent>

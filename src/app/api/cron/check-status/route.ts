@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getBuildersPendingStatusCheck, updateBuilder } from "@/lib/notion/builders"
 import { sendStatusReminderEmail } from "@/lib/email/resend"
+import { getUserEmailById } from "@/lib/supabase/admin"
+import { revalidateBuilderProfile } from "@/lib/revalidate-profile"
 import { createHmac } from "crypto"
-import { revalidatePath } from "next/cache"
 
 export async function GET(request: NextRequest) {
   const cronSecret = request.headers.get("authorization")?.replace("Bearer ", "")
@@ -26,7 +27,7 @@ export async function GET(request: NextRequest) {
 
     for (const builder of veryStaleBuilders) {
       await updateBuilder(builder.id, { laboralStatus: "Status sin actualizar" as Builder["laboralStatus"] })
-      revalidatePath(`/builder/${builder.slug}`)
+      revalidateBuilderProfile(builder.slug)
     }
 
     const secret = process.env.REVALIDATION_SECRET ?? ""
@@ -35,14 +36,20 @@ export async function GET(request: NextRequest) {
       const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
       const confirmUrl = `${appUrl}/api/confirm-status?token=${token}&builderId=${builder.id}`
 
+      const email = await getUserEmailById(builder.supabaseUserId)
+      if (!email) {
+        console.error(`No email found for builder ${builder.id}`)
+        continue
+      }
+
       await sendStatusReminderEmail({
-        toEmail: builder.supabaseUserId,
+        toEmail: email,
         builderName: builder.name,
         confirmUrl,
       }).catch((err) => console.error(`Failed to send email to ${builder.id}:`, err))
     }
 
-    revalidatePath("/builders")
+    revalidateBuilderProfile()
 
     return NextResponse.json({
       data: {
