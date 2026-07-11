@@ -1,14 +1,19 @@
 "use client"
 
-import { WorldMap } from "@/components/ui/map"
-import type { MapDot } from "@/lib/builder-map-dots"
+import { BuildersGlobe } from "@/components/landing/builders-globe"
+import type { GlobeMarker } from "@/lib/builder-globe-markers"
 
 interface GlobalNetworkProps {
-  dots: MapDot[]
+  markers: GlobeMarker[]
+  cityCount: number
   countryCount: number
 }
 
-export function GlobalNetwork({ dots, countryCount }: GlobalNetworkProps) {
+export function GlobalNetwork({
+  markers,
+  cityCount,
+  countryCount,
+}: GlobalNetworkProps) {
   return (
     <section className="w-full py-16 md:py-24">
       <div className="mx-auto max-w-7xl text-center">
@@ -16,13 +21,13 @@ export function GlobalNetwork({ dots, countryCount }: GlobalNetworkProps) {
           Red de builders en Latinoamérica
         </p>
         <p className="mx-auto max-w-2xl py-4 text-sm text-muted-foreground md:text-lg">
-          {countryCount > 0
-            ? `Builders activos en ${countryCount} país${countryCount !== 1 ? "es" : ""} de la región. Conecta con talento de IA cerca de ti.`
-            : "Estamos construyendo la red de AI Builders en Latinoamérica. Los países aparecerán aquí conforme se publiquen perfiles."}
+          {cityCount > 0
+            ? `Builders activos en ${cityCount} ciudad${cityCount !== 1 ? "es" : ""} de ${countryCount} país${countryCount !== 1 ? "es" : ""}. Conecta con talento de IA cerca de ti.`
+            : "Estamos construyendo la red de AI Builders en Latinoamérica. Las ciudades aparecerán aquí conforme se publiquen perfiles."}
         </p>
       </div>
       <div className="mx-auto mt-6 max-w-7xl px-4">
-        <WorldMap dots={dots} lineColor="#0ea5e9" loop={dots.length > 1} />
+        <BuildersGlobe markers={markers} />
       </div>
     </section>
   )

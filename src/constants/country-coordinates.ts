@@ -2,6 +2,29 @@ import type { COUNTRIES } from "@/constants/filters"
 
 export type CountryName = (typeof COUNTRIES)[number]
 
+export const COUNTRY_ISO_CODES: Record<CountryName, string> = {
+  Argentina: "ar",
+  Bolivia: "bo",
+  Brasil: "br",
+  Chile: "cl",
+  Colombia: "co",
+  "Costa Rica": "cr",
+  Cuba: "cu",
+  Ecuador: "ec",
+  "El Salvador": "sv",
+  Guatemala: "gt",
+  Honduras: "hn",
+  México: "mx",
+  Nicaragua: "ni",
+  Panamá: "pa",
+  Paraguay: "py",
+  Perú: "pe",
+  "Puerto Rico": "pr",
+  "República Dominicana": "do",
+  Uruguay: "uy",
+  Venezuela: "ve",
+}
+
 export const COUNTRY_COORDINATES: Record<
   CountryName,
   { lat: number; lng: number; label: string }

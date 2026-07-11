@@ -5,7 +5,7 @@ import { LaunchBanner } from "@/components/landing/launch-banner"
 import { GlobalNetwork } from "@/components/landing/global-network"
 import { getPublicLaunchStatus } from "@/lib/launch-metrics"
 import { getAllBuilders } from "@/lib/notion/builders"
-import { buildMapDotsFromCountries } from "@/lib/builder-map-dots"
+import { buildGlobeMarkersFromBuilders } from "@/lib/builder-globe-markers"
 import { isRegistrationOpen } from "@/lib/launch"
 
 export default async function HomePage() {
@@ -16,7 +16,14 @@ export default async function HomePage() {
 
   const countries = builders.map((builder) => builder.country)
   const uniqueCountries = [...new Set(countries.filter(Boolean))]
-  const mapDots = buildMapDotsFromCountries(countries)
+  const uniqueCities = [
+    ...new Set(
+      builders
+        .filter((builder) => builder.city && builder.country)
+        .map((builder) => `${builder.city}|${builder.country}`),
+    ),
+  ]
+  const globeMarkers = buildGlobeMarkersFromBuilders(builders)
 
   return (
     <>
@@ -31,7 +38,11 @@ export default async function HomePage() {
           registrationOpen={isRegistrationOpen()}
         />
       </div>
-      <GlobalNetwork dots={mapDots} countryCount={uniqueCountries.length} />
+      <GlobalNetwork
+        markers={globeMarkers}
+        cityCount={uniqueCities.length}
+        countryCount={uniqueCountries.length}
+      />
       <div className="container mx-auto px-4">
         <Features />
         <CTA registrationOpen={isRegistrationOpen()} />
